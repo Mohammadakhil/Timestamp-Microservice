@@ -18,13 +18,23 @@ app.get("/", function (req, res) {
   res.sendFile(__dirname + '/views/index.html');
 });
 
-
 // your first API endpoint... 
-app.get("/api/hello", function (req, res) {
-  res.json({greeting: 'hello API'});
+app.get("/api/",function(req,res){
+  let currentDate = new Date()
+  res.json({"unix":currentDate.getTime(),"utc" : `${currentDate}`})
 });
 
+app.get("/api/:date?" , function (req,res) {
+  //isNaN check the value is string | integer then convert using parserInt adn return
+   let calcDate = isNaN(req.params.date)? req.params.date : parseInt(req.params.date)
+   let currentDate = new Date(calcDate)
+   //store the error of currentDate
+   let errorResponse = {"error" : `${currentDate}`}
+   let validResponse = {"unix" : currentDate.getTime(),"utc" : `${currentDate.toUTCString()}`}
+   //This Ternary Operator "?"  help to evaluate the expression by condition
+   currentDate == "Invalid Date" ? res.json(errorResponse) : res.json(validResponse);
 
+})
 
 // Listen on port set in environment variable or default to 3000
 var listener = app.listen(process.env.PORT || 3000, function () {
